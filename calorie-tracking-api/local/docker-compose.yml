@@ -1,0 +1,7 @@
+services:
+  mongodb:
+    image: mongo
+    ports:
+      - 27017:27017
+    volumes:
+      - ./seed.js:/docker-entrypoint-initdb.d/seed.js
