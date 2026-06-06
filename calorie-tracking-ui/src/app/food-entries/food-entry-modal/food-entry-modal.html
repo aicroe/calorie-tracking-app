@@ -1,0 +1,96 @@
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Food Entry</h4>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.dismiss('Cross click')"
+    ></button>
+  </div>
+
+  <div class="modal-body">
+    <form
+      id="food-entry-form"
+      class="d-flex flex-column gap-3"
+      [formGroup]="formGroup"
+    >
+      <div>
+        <label for="food" class="form-label fw-medium">Food</label>
+        <input
+          type="text"
+          class="form-control"
+          id="food"
+          formControlName="food"
+        />
+      </div>
+
+      <div>
+        <label for="calorie" class="form-label fw-medium">
+          Calorie
+        </label>
+        <input
+          type="number"
+          class="form-control"
+          id="calorie"
+          formControlName="calorie"
+          min="1"
+        />
+      </div>
+
+      <div>
+        <label for="date" class="form-label fw-medium">Date</label>
+        <input
+          type="datetime-local"
+          class="form-control"
+          id="date"
+          formControlName="date"
+        />
+      </div>
+
+      <div>
+        <label for="meal" class="form-label fw-medium">Meal</label>
+        <select
+          id="meal"
+          class="form-select"
+          formControlName="mealId"
+        >
+          @for (meal of meals(); track meal.id) {
+            <option [value]="meal.id">
+              {{ meal.name }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (formGroup.controls.userId.enabled) {
+        <div>
+          <label for="user" class="form-label fw-medium">User</label>
+          <select
+            id="user"
+            class="form-select"
+            formControlName="userId"
+          >
+            @for (user of users(); track user.id) {
+              <option [value]="user.id">
+                {{ (user | fullName) ?? user.username }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <button
+      type="submit"
+      form="food-entry-form"
+      class="btn btn-primary"
+      [disabled]="formGroup.invalid || saving()"
+      (click)="submit()"
+    >
+      Save
+    </button>
+  </div>
+</ng-template>

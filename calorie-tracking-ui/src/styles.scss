@@ -1,0 +1,9 @@
+/* Importing Bootstrap SCSS file. */
+@import 'bootstrap/scss/bootstrap';
+
+/* Importing Bootstrap Icons SCSS file. */
+
+/* Update the import directory to point to it‘s location within node_modules */
+$bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
+
+@import 'bootstrap-icons/font/bootstrap-icons';

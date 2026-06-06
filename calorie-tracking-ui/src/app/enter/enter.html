@@ -1,0 +1,28 @@
+<div class="bg-light vh-100">
+  <div class="container d-flex flex-column h-100">
+    <form
+      class="my-auto bg-white rounded shadow p-5"
+      [formGroup]="formGroup"
+      (ngSubmit)="submit()"
+    >
+      <h3 class="text-center mb-5">Calorie Tracking App</h3>
+      <label for="username" class="form-label">User</label>
+      <input
+        type="text"
+        class="form-control"
+        id="username"
+        formControlName="username"
+      />
+
+      <div class="d-flex justify-content-center mt-4">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="formGroup.invalid || requesting()"
+        >
+          Enter
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

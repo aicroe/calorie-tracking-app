@@ -1,0 +1,26 @@
+<div class="d-flex gap-2 mb-2">
+  <span class="fw-medium">Meals</span>
+  <button
+    class="btn btn-link btn-sm p-0"
+    (click)="updateSelectedMealId(null)"
+  >
+    all
+  </button>
+</div>
+
+@for (meal of meals(); track meal.id) {
+  <div class="form-check">
+    <input
+      class="form-check-input"
+      type="radio"
+      name="meal-filter"
+      id="meal-{{ meal.id }}"
+      [value]="meal.id"
+      [ngModel]="selectedMealId()"
+      (ngModelChange)="updateSelectedMealId(meal.id)"
+    />
+    <label class="form-check-label" for="meal-{{ meal.id }}">
+      {{ meal.name }}
+    </label>
+  </div>
+}

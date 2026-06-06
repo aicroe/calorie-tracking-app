@@ -1,0 +1,48 @@
+<nav class="navbar navbar-expand-md sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" [routerLink]="[defaultLocation()]">
+      Calorie Tracking App
+    </a>
+
+    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      @if (user().role === 'admin') {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [routerLink]="['/food-entries']"
+            routerLinkActive="active"
+          >
+            Food Entries
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link active"
+            [routerLink]="['/report']"
+            routerLinkActive="active"
+          >
+            Report
+          </a>
+        </li>
+      }
+    </ul>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="fw-medium">
+        {{ (user() | fullName) ?? user().username }}
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-light btn-sm"
+        title="Log Out"
+        (click)="logOut()"
+      >
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<router-outlet />

@@ -1,0 +1,205 @@
+<div class="container">
+  <div class="d-flex flex-wrap gap-2 pt-4">
+    <app-date-range-picker
+      [dateRange]="dateRange()"
+      (dateRangeChange)="updateDateRange($event)"
+    />
+
+    <button
+      class="ms-auto btn btn-outline-primary"
+      (click)="entryModal().open({ includeUserField: !isUser() })"
+    >
+      <i class="bi bi-plus-lg"></i>
+      Add Food Entry
+    </button>
+  </div>
+
+  <div class="row g-3 pt-4">
+    <div class="col-12 col-lg-3">
+      <app-food-entry-filters-panel
+        class="d-block py-2 ps-3"
+        (filtersUpdated)="updateFilters($event)"
+      />
+    </div>
+
+    <div class="col-12 col-lg-9">
+      @if (isUser()) {
+        @for (day of entriesByDay()?.items; track day.timestamp) {
+          @let limitExceeded = day.calories > userCalorieLimit();
+
+          <div class="d-flex flex-wrap align-items-center gap-3 px-2">
+            <h6 class="mb-0 fw-bold lh-sm">
+              {{ day.timestamp | date }}
+            </h6>
+            -
+            <div
+              class="d-inline-flex gap-2 lh-sm"
+              [class.text-warning]="limitExceeded"
+            >
+              <span class="fw-bold">Calories</span>
+              <span>{{ day.calories }}</span>
+              @if (limitExceeded) {
+                <i
+                  class="bi bi-exclamation-triangle"
+                  [title]="`Day calories exceeded ${userCalorieLimit()}`"
+                ></i>
+              }
+            </div>
+          </div>
+
+          <div class="p-3">
+            <ng-container
+              [ngTemplateOutlet]="entriesTable"
+              [ngTemplateOutletContext]="{ $implicit: day.entries }"
+            />
+          </div>
+        } @empty {
+          <div class="text-center p-3">No entries found.</div>
+        }
+
+        <ng-template
+          [ngTemplateOutlet]="paginationTemplate"
+          [ngTemplateOutletContext]="{
+            page: pagination.page(),
+            pageSize: pagination.limit(),
+            total: entriesByDay()?.totalItems ?? 0,
+          }"
+        />
+      } @else {
+        <ng-container
+          [ngTemplateOutlet]="entriesTable"
+          [ngTemplateOutletContext]="{
+            $implicit: entries()?.items,
+            canEdit: true,
+            includeUser: true,
+          }"
+        />
+
+        <ng-template
+          [ngTemplateOutlet]="paginationTemplate"
+          [ngTemplateOutletContext]="{
+            page: pagination.page(),
+            pageSize: pagination.limit(),
+            total: entries()?.totalItems ?? 0,
+          }"
+        />
+      }
+    </div>
+  </div>
+</div>
+
+<app-food-entry-modal
+  (created)="addNewEntry($event)"
+  (updated)="editEntry($event)"
+/>
+
+<ng-template
+  #entriesTable
+  let-entries
+  let-canEdit="canEdit"
+  let-includeUser="includeUser"
+>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col" class="fw-medium">Date</th>
+          <th scope="col" class="fw-medium">Food</th>
+          <th scope="col" class="text-center fw-medium">Calorie</th>
+          @if (includeUser) {
+            <th scope="col" class="fw-medium">User</th>
+          }
+          <th scope="col" aria-label="Actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries; track entry.id) {
+          <tr>
+            <td>
+              {{ entry.timestamp | date: 'medium' }}
+            </td>
+
+            <td>
+              @if (entry.mealId) {
+                <app-meal-badge [mealId]="entry.mealId" />
+              }
+              {{ entry.food }}
+            </td>
+
+            <td class="text-center">
+              {{ entry.calorie }}
+            </td>
+
+            @if (includeUser) {
+              @let fullName = entry.user | fullName;
+              <td>
+                @if (fullName) {
+                  {{ fullName }}
+                } @else {
+                  <div class="fst-italic">
+                    {{ entry.user.username }}
+                  </div>
+                }
+              </td>
+            }
+
+            <td>
+              <div class="d-flex justify-content-center gap-2">
+                @if (canEdit) {
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    title="Edit"
+                    (click)="openEditEntry(entry.id)"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                }
+
+                <button
+                  class="btn btn-outline-danger btn-sm"
+                  title="Delete"
+                  [disabled]="deleting()"
+                  (click)="deleteEntry(entry.id)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <td [attr.colspan]="includeUser ? 5 : 4">
+            <div class="text-center">No entries found.</div>
+          </td>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+<ng-template
+  #paginationTemplate
+  let-page="page"
+  let-pageSize="pageSize"
+  let-total="total"
+>
+  @if (total > pageSize) {
+    <div class="d-flex justify-content-between">
+      @let offset = (page - 1) * pageSize;
+
+      <span class="lh-lg">
+        {{ offset + 1 }}
+        -
+        {{ min(offset + pageSize, total) }}
+        of
+        {{ total }}
+      </span>
+
+      <ngb-pagination
+        [collectionSize]="total"
+        [page]="page"
+        [pageSize]="pageSize"
+        (pageChange)="updatePage($event)"
+      />
+    </div>
+  }
+</ng-template>
